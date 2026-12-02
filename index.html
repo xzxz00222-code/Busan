@@ -303,8 +303,8 @@ footer{text-align:center;color:var(--muted);font-size:.78rem;margin-top:30px}
 
   <div class="card">
     <h3 style="margin-top:0">🧾 共同記帳・分帳（韓元）</h3>
-    <div class="small" style="margin-bottom:8px">成員用逗號分隔（會記住）；同一家人寫「名字×人數」，例：媽媽×2（1 大人＋1 小孩算 2 人）</div>
-    <input id="members" placeholder="例如：我×4, 朋友×2">
+    <div class="small" style="margin-bottom:8px">成員用逗號分隔（會記住）；每個名字算 1 人，所有人平均分攤</div>
+    <input id="members" placeholder="例如：我, 小明, 小華, 小美">
     <div class="grid2" style="margin-top:8px">
       <input id="lgItem" placeholder="項目（例：帝王蟹、計程車）">
       <input id="lgAmt" type="number" inputmode="decimal" placeholder="金額（韓元）">
@@ -600,9 +600,9 @@ fillCrab();
 
 /* ---------- 記帳 ---------- */
 const mEl=document.getElementById('members');
-mEl.value=store.get('members','')||'我×4';
+mEl.value=store.get('members','')||'我';
 let ledger=store.get('ledger',[]);
-function parseM(){return mEl.value.split(/[,，、]/).map(s=>s.trim()).filter(Boolean).map(s=>{const m=s.match(/^(.+?)\s*[×xX＊*]\s*(\d+)\s*(人)?$/);return m?{n:m[1].trim(),w:+m[2]}:{n:s,w:1}})}
+function parseM(){return mEl.value.split(/[,，、]/).map(s=>s.trim().replace(/\s*[×xX＊*]\s*\d+\s*(人)?$/,'')).filter(Boolean).map(n=>({n,w:1}))}
 const members=()=>parseM().map(o=>o.n);
 const weight=n=>{const o=parseM().find(o=>o.n===n);return o?o.w:1};
 const label=n=>{const w=weight(n);return w>1?`${n}（${w}人）`:n};
@@ -615,9 +615,9 @@ function renderLedger(){
   const total=ledger.reduce((s,x)=>s+x.amt,0);
   document.getElementById('ledgerSum').textContent=ledger.length?`總計 ₩${total.toLocaleString()}（≈ NT$${Math.round(total*RATE()).toLocaleString()}）`:'';
   const bal={};ms.forEach(m=>bal[m]=0);
-  ledger.forEach(x=>{if(bal[x.payer]===undefined)bal[x.payer]=0;bal[x.payer]+=x.amt;
-    const who=x.split==='all'?ms:[x.split];if(!who.length)return;const tw=x.split==='all'?who.reduce((a,w)=>a+weight(w),0):1;
-    who.forEach(w=>{if(bal[w]===undefined)bal[w]=0;bal[w]-=x.amt*(x.split==='all'?weight(w):1)/tw})});
+  ledger.forEach(x=>{bal[x.payer]=(bal[x.payer]||0)+x.amt;
+    const who=x.split==='all'?ms:[x.split];if(!who.length)return;
+    who.forEach(w=>{bal[w]=(bal[w]||0)-x.amt/who.length})});
   document.getElementById('balance').innerHTML=ledger.length?Object.entries(bal).map(([k,v])=>`<div>${esc(label(k))}<br><span class="${v>=0?'pos':'neg'}">${v>=0?'應收':'應付'} ₩${Math.abs(Math.round(v)).toLocaleString()}</span></div>`).join(''):'';
 }
 document.getElementById('ledgerList').onclick=e=>{const b=e.target.closest('.x');if(b){ledger.splice(+b.dataset.i,1);store.set('ledger',ledger);renderLedger()}};
