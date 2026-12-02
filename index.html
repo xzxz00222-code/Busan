@@ -607,7 +607,7 @@ const members=()=>parseM().map(o=>o.n);
 const weight=n=>{const o=parseM().find(o=>o.n===n);return o?o.w:1};
 const label=n=>{const w=weight(n);return w>1?`${n}（${w}人）`:n};
 function fillSel(){const ms=members();
-  document.getElementById('lgPayer').innerHTML=ms.length?ms.map(m=>`<option value="${esc(m)}">${esc(label(m))}</option>`).join(''):'<option value="">先輸入成員</option>';
+  document.getElementById('lgPayer').innerHTML=ms.length?ms.map(m=>`<option value="${esc(m)}">墊錢：${esc(label(m))}</option>`).join(''):'<option value="">先輸入成員</option>';
   document.getElementById('lgSplit').innerHTML='<option value="all">全員平分</option>'+ms.map(m=>`<option value="${esc(m)}">只算 ${esc(label(m))}</option>`).join('')}
 function renderLedger(){
   const ms=members();
