@@ -312,7 +312,7 @@ footer{text-align:center;color:var(--muted);font-size:.78rem;margin-top:30px}
       <select id="lgSplit"><option value="all">全員平分</option></select>
     </div>
     <div style="margin-top:8px;display:flex;gap:8px">
-      <button class="btn" onclick="addLedger()">＋ 新增</button>
+      <button class="btn" onclick="addLedger()">計算</button>
       <button class="btn ghost" onclick="clearLedger()">清空</button>
     </div>
     <div class="ledger-list" id="ledgerList"></div>
@@ -608,7 +608,7 @@ const weight=n=>{const o=parseM().find(o=>o.n===n);return o?o.w:1};
 const label=n=>{const w=weight(n);return w>1?`${n}（${w}人）`:n};
 function fillSel(){const ms=members();
   document.getElementById('lgPayer').innerHTML=ms.length?ms.map(m=>`<option value="${esc(m)}">${esc(label(m))}</option>`).join(''):'<option value="">先輸入成員</option>';
-  document.getElementById('lgSplit').innerHTML='<option value="all">全員平分（按人頭）</option>'+ms.map(m=>`<option value="${esc(m)}">只算 ${esc(label(m))}</option>`).join('')}
+  document.getElementById('lgSplit').innerHTML='<option value="all">全員平分</option>'+ms.map(m=>`<option value="${esc(m)}">只算 ${esc(label(m))}</option>`).join('')}
 function renderLedger(){
   const ms=members();
   document.getElementById('ledgerList').innerHTML=ledger.map((x,i)=>`<div class="it"><span>${esc(x.item)}<br><span class="small">${esc(x.payer)} 付・${x.split==='all'?'全員平分':'只算 '+esc(x.split)}</span></span><span>₩${x.amt.toLocaleString()} <button class="x" data-i="${i}">✕</button></span></div>`).join('')||'<div class="small">還沒有記錄</div>';
